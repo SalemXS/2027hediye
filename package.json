@@ -1,0 +1,24 @@
+{
+  "name": "yilbasi-cekilisi-2027",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "vite --host 0.0.0.0",
+    "dev:server": "node --watch server/server.mjs",
+    "build": "vite build",
+    "start": "node server/server.mjs",
+    "init-db": "node scripts/init-database.mjs",
+    "init-vercel-db": "node --env-file-if-exists=.env.development.local scripts/init-postgres.mjs",
+    "verify-flow": "node scripts/verify-flow.mjs",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vitejs/plugin-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "vite": "latest"
+  }
+}
