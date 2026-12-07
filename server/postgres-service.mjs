@@ -8,9 +8,16 @@ const scryptOptions = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
 let databaseClient
 
 function sqlClient() {
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL tanımlı değil.')
-  databaseClient ||= neon(process.env.DATABASE_URL)
+  const connectionUrl = process.env.DATABASE_URL || process.env.STORAGE_URL
+  if (!connectionUrl) throw new Error('Neon bağlantı adresi tanımlı değil.')
+  databaseClient ||= neon(connectionUrl)
   return databaseClient
+}
+
+export async function checkPostgresReady() {
+  const sql = sqlClient()
+  const [row] = await sql`SELECT EXISTS(SELECT 1 FROM participants) AS ready`
+  return row.ready
 }
 
 function sessionHash(token) {
@@ -139,7 +146,7 @@ export async function recordPostgresFailedLogin(clientKey, now = Date.now()) {
         WHEN (CASE
           WHEN ${now} - login_attempts.window_started_at < ${windowMs} THEN login_attempts.attempt_count + 1
           ELSE 1
-        END) >= ${maxAttempts} THEN ${now + blockMs}
+      END) >= ${maxAttempts} THEN ${now + blockMs}::BIGINT
         ELSE 0
       END
   `
